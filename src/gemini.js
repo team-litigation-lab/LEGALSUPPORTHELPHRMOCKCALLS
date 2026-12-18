@@ -80,14 +80,6 @@ export async function generate(env, opts) {
   throw new Error(last ? (last.status === 429 ? 'The AI is at its free-tier limit right now; try again in a minute. ' : '') + last.msg : 'Every AI key is resting after reaching its limit; try again in a minute.');
 }
 
-export function parseJson(text) {
-  const t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
-  try { return JSON.parse(t); } catch (e) {}
-  const a = t.indexOf('{'), b = t.lastIndexOf('}');
-  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
-  return null;
-}
-
 /* A single-use Gemini Live token with the caller's script locked in (the browser talks straight
    to Google with it; the key never leaves the Worker). Tries keys, then models. `skip` lists
    "<key>|<model>" pairs an earlier try couldn't open. */
