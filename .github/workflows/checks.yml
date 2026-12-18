@@ -1,10 +1,11 @@
-# Runs on every pull request and every push to main. Nothing here deploys.
+# Runs on every pull request and every push to the default branch (claude/busy-davinci-x7l41o, or main if it's
+# renamed). Nothing here deploys.
 name: Checks
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [claude/busy-davinci-x7l41o, main]
   workflow_dispatch:
 
 permissions:
