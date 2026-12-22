@@ -544,7 +544,7 @@ export class Switchboard extends DurableObject {
     const username = String(u.username || '').toLowerCase();
     const cur = this.hrUser(username);
     if (!cur && !u.pass) return { error: 'Set a password for the new account.' };
-    if (!cur) this.sql.exec('INSERT INTO hr_users (username, name, pass, disabled, created_at) VALUES (?, ?, ?, 0, ?)', username, u.name, u.pass, now());
+    if (!cur) this.sql.exec('INSERT INTO hr_users (username, name, pass, disabled, created_at) VALUES (?, ?, ?, 0, ?)', username, u.name || username, u.pass, now());
     else this.sql.exec('UPDATE hr_users SET name = ?, pass = ?, disabled = ? WHERE username = ?', u.name || cur.name, u.pass || cur.pass, u.disabled == null ? cur.disabled : u.disabled ? 1 : 0, username);
     // A disabled account is signed out of its open consoles.
     if (u.disabled) for (const w of this.open('r:h')) if (this.att(w).user === username) { try { w.close(4001, 'disabled'); } catch (e) {} }

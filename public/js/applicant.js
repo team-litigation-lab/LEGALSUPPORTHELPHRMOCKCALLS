@@ -72,6 +72,7 @@
           <button class="pkey ${p.held ? 'on' : ''}" id="kHold" ${live ? '' : 'disabled'}>${p.held ? '▶ Resume' : '⏸ Hold'}</button>
           <button class="pkey ${p.showDir ? 'on' : ''}" id="kTx" ${live && !p.transfer ? '' : 'disabled'}>↪ Transfer</button>
           <button class="pkey ${VoIP.Speaker.on ? 'on' : ''}" id="kSpk" style="grid-column:span 3">🔊 Speaker</button></div>
+        ${p.typed ? `<div class="transcript" id="trLines" style="margin-top:10px" aria-live="polite">${(p.lines || []).map(lineHtml).join('')}</div>` : ''}
         ${p.typed ? '<form id="typeForm" class="row" style="margin-top:10px"><input type="text" id="typeIn" placeholder="Type what you say…" autocomplete="off" style="flex:1"><button class="pkey" type="submit">Send</button></form>' : ''}
         <div class="callkeys"><button class="pkey end" id="kEnd" style="grid-column:1/-1">📞 Hang up</button></div>`;
       box.querySelector('#kMute').onclick = toggleMute;
@@ -79,6 +80,7 @@
       box.querySelector('#kTx').onclick = () => { p.showDir = !p.showDir; renderKeys(); renderTransfer(); };
       box.querySelector('#kSpk').onclick = async () => { const r = await VoIP.Speaker.toggle(); if (r.note) U.toast(r.note); renderKeys(); renderScreen(); };
       box.querySelector('#kEnd').onclick = hangup;
+      const trl = box.querySelector('#trLines'); if (trl) trl.scrollTop = trl.scrollHeight;
       const tf = box.querySelector('#typeForm');
       if (tf) tf.onsubmit = (ev) => { ev.preventDefault(); const i = tf.querySelector('#typeIn'); const v = i.value.trim(); if (v && !AiCall.busy()) { AiCall.say(v); i.value = ''; } };
       return;
@@ -311,6 +313,18 @@
   }
 
   /* ---------- 🤖 an agent call (the AI plays the caller) ---------- */
+  // 📝 a typed call shows its transcript: the caller's lines are also read aloud, but a device with no voice would show nothing
+  function lineHtml(l) { return `<div class="l ${l.who}" data-line="${U.esc(l.id)}"><b>${l.who === 'caller' ? 'Caller' : 'You'}</b>${U.esc(l.text)}</div>`; }
+  function drawLine(p, who, text, id) {
+    p.lines = p.lines || [];
+    const cur = p.lines.find((l) => l.id === id);
+    if (cur) cur.text = text; else p.lines.push({ who, text, id: String(id) });
+    const box = document.getElementById('trLines'); if (!box) return;
+    let el = box.querySelector(`[data-line="${CSS.escape(String(id))}"]`);
+    if (!el) { const t = document.createElement('div'); t.innerHTML = lineHtml({ who, text, id: String(id) }); el = t.firstChild; box.appendChild(el); }
+    else el.innerHTML = `<b>${who === 'caller' ? 'Caller' : 'You'}</b>${U.esc(text)}`;
+    box.scrollTop = box.scrollHeight;
+  }
   async function answerAi(p) {
     App.board.send({ t: 'ai-answer', callId: p.callId });
     p.answeredAt = Date.now();
@@ -323,6 +337,7 @@
       },
       onLine: (who, text, id) => {
         if (Applicant.p !== p) return;
+        drawLine(p, who, text, id);
         p.out = p.out || {}; p.out[id] = { who, text };
         if (p.lineTimer) return;
         p.lineTimer = setTimeout(() => { p.lineTimer = null; const o = p.out; p.out = {}; Object.entries(o).forEach(([k, v]) => App.board.send({ t: 'ai-line', callId: p.callId, id: k, who: v.who, text: v.text })); }, 400);
