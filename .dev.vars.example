@@ -2,5 +2,6 @@
 ADMIN_PASSPHRASE=change-me
 # TURN_KEY_ID=
 # TURN_KEY_API_TOKEN=
+# ANTHROPIC_API_KEY=      (optional: Claude answers the typed agent caller first)
 # GEMINI_API_KEY20=
 # GEMINI_API_KEY21=

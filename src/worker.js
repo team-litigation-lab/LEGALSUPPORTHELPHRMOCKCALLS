@@ -191,7 +191,8 @@ export default {
         if (!/^[a-z0-9._-]{3,30}$/.test(username)) return json({ error: 'The username is 3 to 30 letters, numbers, dots, dashes or underscores.' }, 400);
         const password = String(body.password || '');
         if (password && password.length < 8) return json({ error: 'The password needs at least 8 characters.' }, 400);
-        const res = await sb.saveHrUser({ username, name: String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 40) || username,
+        // name only when the request has one: Disable/Enable sends just the username, and an existing account keeps its name
+        const res = await sb.saveHrUser({ username, name: String(body.name || '').trim().replace(/\s+/g, ' ').slice(0, 40),
           pass: password ? await hashPassword(password) : '', disabled: body.disabled == null ? null : !!body.disabled });
         return res.error ? json({ error: res.error }, 400) : json(res);
       }

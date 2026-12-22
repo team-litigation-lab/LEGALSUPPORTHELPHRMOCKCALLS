@@ -108,12 +108,13 @@
 
   function renderPad() {
     const box = on() && el.querySelector('#dialPad'); if (!box) return;
-    box.innerHTML = `<div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '⌫'].map((k) => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`;
+    box.innerHTML = `<div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '⌫'].map((k) => `<button class="key" data-k="${k}"${k === '*' ? ' title="Clear the number" aria-label="Clear the number"' : ''}>${k}</button>`).join('')}</div>`;
     box.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => key(b.dataset.k); });
   }
   function key(k) {
     if (HR.busy()) return;
     if (k === '⌫') HR.dial = HR.dial.slice(0, -1);
+    else if (k === '*') HR.dial = '';   // extensions are digits only, so * clears the number (like Esc)
     else if (/^[0-9]$/.test(k) && HR.dial.length < 6) { HR.dial += k; Sounds.dtmf(k); }
     renderScreen(); renderPresence();
   }

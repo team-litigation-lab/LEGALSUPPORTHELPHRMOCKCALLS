@@ -14,3 +14,4 @@ for i in $(seq 1 60); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break
 export BASE="http://127.0.0.1:$PORT" PASS=test-pass
 node tests/e2e-live.js
 node tests/e2e-ai.js
+node tests/e2e-typed.js
