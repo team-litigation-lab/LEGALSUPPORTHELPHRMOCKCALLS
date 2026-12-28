@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the Gemini stand-in and `wrangler dev` (with a test passphrase and the stand-in as Google),
-# then runs the two-browser tests: a live call, and an agent-caller call.
+# then runs the two-browser tests: a live call, an agent-caller call, a typed call, and no copying for an applicant.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PORT=${PORT:-8799}
@@ -15,3 +15,4 @@ export BASE="http://127.0.0.1:$PORT" PASS=test-pass
 node tests/e2e-live.js
 node tests/e2e-ai.js
 node tests/e2e-typed.js
+node tests/e2e-nocopy.js

@@ -28,6 +28,8 @@ Each page keeps its own sign-in in the browser, so an admin can open a test appl
 | 🧑‍💼 **HR interviewer** | Their **username and password**, made by the admin on 🛡 Admin | 🎛 Console, 👥 Applicants, 🗂 Call Logs. |
 | 👤 **Applicant** | Their **one-time link** | ☎ My phone, for one interview session. |
 
+**🛡 No copying for applicants:** while an applicant is signed in to ☎ My phone, `public/js/lsh-no-copy.js` (the same file on every LSH platform; `public/js/lsh-no-copy-wire.js` tells it who is signed in) lays a faint watermark with the name they typed and the date over the page and turns off copying, right-click, printing and the screenshot keys the page can see. Typing and pasting into the call note still work; HR, the admin and the sign-in pages are unrestricted (`tests/e2e-nocopy.js`).
+
 An admin or HR sign-in **lasts until 8 hours with no activity**: an open page keeps renewing it, so closing the tab or the browser doesn't sign them out. It ends on Sign out, after 8 hours with no page open, or (HR) when the account is disabled or deleted.
 
 **🛡 Admin**
